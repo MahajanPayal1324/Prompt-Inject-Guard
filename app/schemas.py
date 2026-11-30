@@ -12,3 +12,17 @@ class GuardResponse(BaseModel):
     request_id: str
     verdict: str
     message: str
+
+class ChatRequest(BaseModel):
+    prompt: str = Field(
+        min_length=1,
+        max_length=5000,
+        description="Prompt to check before sending it to the local LLM.",
+    )
+
+
+class ChatResponse(BaseModel):
+    request_id: str
+    verdict: str
+    message: str
+    response: str | None = None
