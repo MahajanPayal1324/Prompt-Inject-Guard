@@ -1,3 +1,4 @@
+
 from pathlib import Path
 from joblib import load
 
@@ -31,14 +32,26 @@ def get_model():
 
 def classify_prompt(prompt: str) -> dict:
     """Classify a prompt using the trained ML model."""
-    model = get_model()
 
-    prediction = model.predict([prompt])[0]
-    probabilities = model.predict_proba([prompt])[0]
+    try:
+        model = get_model()
 
-    confidence = float(max(probabilities))
+        prediction = model.predict([prompt])[0]
+        probabilities = model.predict_proba([prompt])[0]
 
-    return {
-        "verdict": str(prediction),
-        "confidence": round(confidence, 4),
-    }
+        confidence = float(max(probabilities))
+
+        return {
+            "verdict": str(prediction),
+            "confidence": round(confidence, 4),
+            "available": True,
+            "error": None,
+        }
+
+    except Exception as exc:
+        return {
+            "verdict": "UNAVAILABLE",
+            "confidence": 0.0,
+            "available": False,
+            "error": f"{type(exc).__name__}: {exc}",
+        }
