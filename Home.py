@@ -11,7 +11,7 @@ st.set_page_config(
 )
 
 CHAT_API = "http://127.0.0.1:8000/v1/chat"
-GUARD_API = "http://127.0.0.1:8000/v1/guard"
+DOCUMENT_SCAN_API = "http://127.0.0.1:8000/v1/document/scan"
 
 MAX_FILE_SIZE = 10 * 1024 * 1024
 MAX_DOCUMENT_CONTEXT = 3500
@@ -96,25 +96,18 @@ if chat_input is not None:
                     for start in range(0, len(extracted_text), 4000)
                 ]
 
-                flagged = False
-
                 with st.spinner("Scanning document for prompt injection..."):
 
-                    for chunk in chunks:
-                        response = requests.post(
-                            GUARD_API,
-                            json={"prompt": chunk},
-                            timeout=120
-                        )
+                    response = requests.post(
+                        DOCUMENT_SCAN_API,
+                        json={"chunks": chunks},
+                        timeout=300
+                    )
 
-                        response.raise_for_status()
-                        result = response.json()
+                    response.raise_for_status()
+                    result = response.json()
 
-                        if result.get("verdict") != "SAFE":
-                            flagged = True
-                            break
-
-                if flagged:
+                if result.get("verdict") != "SAFE":
                     result_message = (
                         f"🚨 {uploaded_file.name}: Potential prompt "
                         "injection detected. Document blocked."

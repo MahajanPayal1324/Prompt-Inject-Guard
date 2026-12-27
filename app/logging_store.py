@@ -21,13 +21,37 @@ def init_db():
                 risk_score REAL,
                 ml_prediction TEXT,
                 ml_confidence REAL,
-                detection_reasons TEXT
+                detection_reasons TEXT,
+                event_type TEXT NOT NULL DEFAULT 'legacy'
             )
         """)
+
+        # Safely migrate existing databases.
+        columns = {
+            row[1]
+            for row in conn.execute(
+                "PRAGMA table_info(security_events)"
+            ).fetchall()
+        }
+
+        if "event_type" not in columns:
+            conn.execute("""
+                ALTER TABLE security_events
+                ADD COLUMN event_type TEXT NOT NULL DEFAULT 'legacy'
+            """)
+
         conn.commit()
 
 
-def log_event(request_id: str, result: dict, verdict: str):
+def log_event(
+    request_id: str,
+    result: dict,
+    verdict: str,
+    event_type: str = "prompt"
+):
+    if event_type not in {"prompt", "document"}:
+        raise ValueError("event_type must be 'prompt' or 'document'.")
+
     init_db()
 
     with sqlite3.connect(DB_PATH) as conn:
@@ -39,9 +63,10 @@ def log_event(request_id: str, result: dict, verdict: str):
                 risk_score,
                 ml_prediction,
                 ml_confidence,
-                detection_reasons
+                detection_reasons,
+                event_type
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             request_id,
             datetime.now(timezone.utc).isoformat(),
@@ -49,7 +74,8 @@ def log_event(request_id: str, result: dict, verdict: str):
             result.get("risk_score", 0.0),
             result.get("ml_prediction", "UNKNOWN"),
             result.get("ml_confidence", 0.0),
-            json.dumps(result.get("detection_reasons", []))
+            json.dumps(result.get("detection_reasons", [])),
+            event_type
         ))
 
         conn.commit()
