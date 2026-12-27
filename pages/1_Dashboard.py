@@ -2,96 +2,177 @@
 import streamlit as st
 import requests
 import pandas as pd
+import json
 
 API_URL = "http://127.0.0.1:8000"
 
+# --------------------------------------------------
+# PAGE CONFIG
+# --------------------------------------------------
+
 st.set_page_config(
-    page_title="PromptInjectGuard",
+    page_title="PromptInjectGuard | Security Center",
     page_icon="🛡️",
     layout="wide"
 )
 
 # --------------------------------------------------
-# DARK PURPLE THEME
+# CUSTOM CYBERSECURITY THEME
 # --------------------------------------------------
 
 st.markdown("""
 <style>
 
+:root {
+    --background: #0B1220;
+    --card: #151F30;
+    --border: #26364B;
+    --cyan: #22D3EE;
+    --green: #10B981;
+    --red: #F43F5E;
+    --amber: #F59E0B;
+    --text: #E5E7EB;
+    --muted: #94A3B8;
+}
+
+/* Main background */
+
 .stApp {
     background:
-        radial-gradient(ellipse at 15% 0%, rgba(105,65,180,0.13), transparent 40%),
-        radial-gradient(ellipse at 85% 10%, rgba(50,80,150,0.10), transparent 35%),
-        linear-gradient(180deg, #0b0d17 0%, #080a10 100%);
-    color: #e6e8f0;
+        radial-gradient(
+            ellipse at 10% 0%,
+            rgba(34, 211, 238, 0.07),
+            transparent 35%
+        ),
+        linear-gradient(
+            180deg,
+            #0B1220 0%,
+            #080E19 100%
+        );
+    color: var(--text);
 }
+
+/* Page spacing */
 
 .block-container {
-    padding-top: 2rem;
-    padding-bottom: 2.5rem;
+    padding-top: 2.2rem;
+    padding-bottom: 3rem;
+    max-width: 1450px;
 }
 
+/* Headings */
+
 h1 {
-    color: #f4f1ff !important;
+    color: #F8FAFC !important;
     font-weight: 750 !important;
+    letter-spacing: -1px;
 }
 
 h2, h3 {
-    color: #e5ddff !important;
+    color: #E2E8F0 !important;
+    font-weight: 650 !important;
 }
 
 p, label {
-    color: #c6c9d6;
+    color: var(--muted);
 }
 
+/* Dividers */
+
 hr {
-    border-color: rgba(151,125,210,0.18) !important;
+    border-color: var(--border) !important;
 }
+
+/* Metric cards */
 
 div[data-testid="stMetric"] {
     background: linear-gradient(
         145deg,
-        rgba(26,27,45,0.95),
-        rgba(15,17,28,0.98)
+        #182438,
+        #111C2D
     );
-    border: 1px solid rgba(139,113,190,0.24);
-    padding: 20px 22px;
-    border-radius: 16px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.20);
+    border: 1px solid #263A50;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    transition: all 0.2s ease;
+}
+
+div[data-testid="stMetric"]:hover {
+    border-color: #22D3EE;
+    transform: translateY(-2px);
 }
 
 div[data-testid="stMetricLabel"] {
-    color: #a9abc0 !important;
+    color: #94A3B8 !important;
+    font-size: 0.9rem !important;
 }
 
 div[data-testid="stMetricValue"] {
-    color: #d2bcff !important;
-    font-size: 1.8rem !important;
-    font-weight: 700 !important;
+    color: #22D3EE !important;
+    font-weight: 750 !important;
+    font-size: 2rem !important;
 }
 
+/* Sidebar */
+
+section[data-testid="stSidebar"] {
+    background: #0D1726;
+    border-right: 1px solid #26364B;
+}
+
+/* Buttons */
+
+.stButton > button {
+    background: #12334A;
+    color: #22D3EE !important;
+    border: 1px solid #24536B;
+    border-radius: 9px;
+    font-weight: 650;
+    padding: 0.55rem 1.2rem;
+    transition: all 0.2s ease;
+}
+
+.stButton > button:hover {
+    background: #16445C;
+    border-color: #22D3EE;
+}
+
+/* Dataframe */
+
 div[data-testid="stDataFrame"] {
-    border: 1px solid rgba(126,105,174,0.20);
+    border: 1px solid #263A50;
     border-radius: 12px;
     overflow: hidden;
 }
 
-section[data-testid="stSidebar"] {
-    background: #0c101a;
-    border-right: 1px solid rgba(126,105,174,0.15);
+/* Captions */
+
+div[data-testid="stCaptionContainer"] p {
+    color: #718096 !important;
 }
 
-.stButton > button {
-    border: 1px solid rgba(167,139,250,0.4);
-    border-radius: 11px;
-    background: linear-gradient(135deg,#7652bd,#493274);
-    color: white !important;
-    font-weight: 600;
+/* Alerts */
+
+div[data-testid="stAlert"] {
+    border-radius: 10px;
 }
 
-.stButton > button:hover {
-    border-color: #c4a5ff;
-    background: linear-gradient(135deg,#8965d0,#5b3d92);
+/* Status text */
+
+.status-label {
+    color: #10B981;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.section-label {
+    color: #22D3EE;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 5px;
 }
 
 </style>
@@ -102,17 +183,26 @@ section[data-testid="stSidebar"] {
 # HEADER
 # --------------------------------------------------
 
-st.title("🛡️ PromptInjectGuard")
+header_left, header_right = st.columns([3, 1])
 
-st.caption(
-    "HYBRID PROMPT INJECTION DETECTION & PREVENTION SYSTEM"
-)
+with header_left:
+    st.title("🛡️ PromptInjectGuard")
+    st.caption(
+        "SECURITY OPERATIONS CENTER  /  "
+        "HYBRID AI THREAT DETECTION"
+    )
+
+with header_right:
+    st.markdown(
+        "<p class='status-label'>● SECURITY MONITORING</p>",
+        unsafe_allow_html=True
+    )
 
 st.divider()
 
 
 # --------------------------------------------------
-# FETCH DASHBOARD DATA
+# FETCH API DATA
 # --------------------------------------------------
 
 try:
@@ -142,89 +232,122 @@ except requests.exceptions.RequestException as error:
     events = []
 
     st.error(
-        "Cannot connect to PromptInjectGuard API. "
-        "Make sure FastAPI is running on port 8000."
+        "Security API unavailable. "
+        "Please check whether FastAPI is running."
     )
 
     st.caption(str(error))
 
 
 # --------------------------------------------------
-# 1. TOTAL PROMPTS SCANNED
+# 01. TOTAL PROMPTS SCANNED
 # --------------------------------------------------
 
-st.subheader("1. Total Prompts Scanned")
+st.markdown(
+    "<p class='section-label'>01 / REQUEST MONITORING</p>",
+    unsafe_allow_html=True
+)
+
+st.subheader("Total Prompts Scanned")
 
 if api_connected:
 
     st.metric(
-        "Total Prompts",
-        stats.get("total_prompts", 0)
+        label="TOTAL ANALYZED REQUESTS",
+        value=stats.get("total_prompts", 0)
     )
 
 
 # --------------------------------------------------
-# 2. SAFE VS BLOCKED PROMPTS
+# 02. SAFE VS BLOCKED PROMPTS
 # --------------------------------------------------
 
 st.divider()
 
-st.subheader("2. Safe vs Blocked Prompts")
+st.markdown(
+    "<p class='section-label'>02 / THREAT CLASSIFICATION</p>",
+    unsafe_allow_html=True
+)
+
+st.subheader("Safe vs Blocked Prompts")
 
 if api_connected:
 
     col1, col2 = st.columns(2)
 
-    col1.metric(
-        "Safe Prompts",
-        stats.get("safe_prompts", 0)
-    )
+    with col1:
+        st.metric(
+            label="SAFE REQUESTS",
+            value=stats.get("safe_prompts", 0),
+            delta="Passed security checks",
+            delta_color="normal"
+        )
 
-    col2.metric(
-        "Blocked Prompts",
-        stats.get("blocked_prompts", 0)
-    )
+    with col2:
+        st.metric(
+            label="BLOCKED REQUESTS",
+            value=stats.get("blocked_prompts", 0),
+            delta="Flagged or blocked",
+            delta_color="inverse"
+        )
 
 
 # --------------------------------------------------
-# 3. DOCUMENT SCANS
+# 03. DOCUMENT SCANS
 # --------------------------------------------------
 
 st.divider()
 
-st.subheader("3. Document Scans")
+st.markdown(
+    "<p class='section-label'>03 / DOCUMENT SECURITY</p>",
+    unsafe_allow_html=True
+)
+
+st.subheader("Document Scans")
 
 if api_connected:
 
     st.metric(
-        "Total Documents Scanned",
-        stats.get("document_scans", 0)
+        label="TOTAL DOCUMENTS ANALYZED",
+        value=stats.get("document_scans", 0)
     )
 
 
 # --------------------------------------------------
-# 4. DETECTION RATE
+# 04. DETECTION RATE
 # --------------------------------------------------
 
 st.divider()
 
-st.subheader("4. Detection Rate")
+st.markdown(
+    "<p class='section-label'>04 / DETECTION PERFORMANCE</p>",
+    unsafe_allow_html=True
+)
+
+st.subheader("Detection Rate")
 
 if api_connected:
 
+    detection_rate = stats.get("detection_rate", 0)
+
     st.metric(
-        "Prompt Detection Rate",
-        f'{stats.get("detection_rate", 0)}%'
+        label="PROMPT DETECTION RATE",
+        value=f"{detection_rate:.2f}%"
     )
 
 
 # --------------------------------------------------
-# 5. RECENT SECURITY EVENTS
+# 05. RECENT SECURITY EVENTS
 # --------------------------------------------------
 
 st.divider()
 
-st.subheader("5. Recent Security Events")
+st.markdown(
+    "<p class='section-label'>05 / SECURITY EVENT LOG</p>",
+    unsafe_allow_html=True
+)
+
+st.subheader("Recent Security Events")
 
 if api_connected:
 
@@ -232,7 +355,22 @@ if api_connected:
 
         df = pd.DataFrame(events)
 
-        # Friendly column names
+        # Format detection reasons
+        if "detection_reasons" in df.columns:
+
+            def format_reasons(value):
+                try:
+                    parsed = json.loads(value) if isinstance(value, str) else value
+                    if isinstance(parsed, list):
+                        return ", ".join(str(item) for item in parsed)
+                    return str(parsed)
+                except (ValueError, TypeError):
+                    return str(value)
+
+            df["detection_reasons"] = (
+                df["detection_reasons"].apply(format_reasons)
+            )
+
         df = df.rename(columns={
             "request_id": "Request ID",
             "timestamp": "Timestamp",
@@ -244,8 +382,7 @@ if api_connected:
             "detection_reasons": "Detection Reasons"
         })
 
-        # Show useful columns first
-        columns = [
+        display_columns = [
             "Timestamp",
             "Event Type",
             "Verdict",
@@ -256,7 +393,9 @@ if api_connected:
             "Request ID"
         ]
 
-        df = df[[col for col in columns if col in df.columns]]
+        df = df[
+            [column for column in display_columns if column in df.columns]
+        ]
 
         st.dataframe(
             df,
@@ -270,10 +409,14 @@ if api_connected:
 
 
 # --------------------------------------------------
-# REFRESH
+# REFRESH DASHBOARD
 # --------------------------------------------------
 
 st.divider()
 
-if st.button("🔄 Refresh Dashboard"):
+if st.button("↻  Refresh Security Data"):
     st.rerun()
+
+st.caption(
+    "PromptInjectGuard | Local AI Security Monitoring System"
+)

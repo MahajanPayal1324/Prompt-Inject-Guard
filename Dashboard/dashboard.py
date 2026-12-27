@@ -23,57 +23,156 @@ st.set_page_config(
 st.markdown("""
 
 <style>
+
+/* ===== MAIN BACKGROUND ===== */
+
 .stApp {
-    background: radial-gradient(circle at top, #1b1930, #090b12 70%);
-    color: #e8eaf2;
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(105, 65, 180, 0.13), transparent 40%),
+        radial-gradient(ellipse at 85% 10%, rgba(50, 80, 150, 0.10), transparent 35%),
+        linear-gradient(180deg, #0b0d17 0%, #080a10 100%);
+    color: #e6e8f0;
 }
 
-h1, h2, h3 {
-    color: #f4f0ff !important;
+/* ===== CONTENT WIDTH & SPACING ===== */
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
 }
+
+/* ===== HEADINGS ===== */
+
+h1 {
+    color: #f4f1ff !important;
+    font-weight: 750 !important;
+    letter-spacing: -1px;
+}
+
+h2, h3 {
+    color: #e5ddff !important;
+    font-weight: 650 !important;
+}
+
+p, label, .stMarkdown {
+    color: #c6c9d6;
+}
+
+/* ===== DIVIDERS ===== */
+
+hr {
+    border-color: rgba(151, 125, 210, 0.18) !important;
+}
+
+/* ===== METRIC CARDS ===== */
 
 div[data-testid="stMetric"] {
-    background: linear-gradient(145deg, #17172a, #10121c);
-    border: 1px solid #373250;
-    padding: 20px;
-    border-radius: 15px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+    background: linear-gradient(
+        145deg,
+        rgba(26, 27, 45, 0.95),
+        rgba(15, 17, 28, 0.98)
+    );
+    border: 1px solid rgba(139, 113, 190, 0.24);
+    padding: 20px 22px;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.20);
+    transition: all 0.25s ease;
+}
+
+div[data-testid="stMetric"]:hover {
+    border-color: rgba(167, 139, 250, 0.55);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(115, 75, 190, 0.12);
 }
 
 div[data-testid="stMetricLabel"] {
-    color: #b8b2d0 !important;
+    color: #a9abc0 !important;
+    font-size: 0.9rem !important;
 }
 
 div[data-testid="stMetricValue"] {
-    color: #c4a5ff !important;
+    color: #d2bcff !important;
+    font-size: 1.8rem !important;
+    font-weight: 700 !important;
 }
 
-section[data-testid="stSidebar"] {
-    background: #0c111b;
-}
+/* ===== BUTTONS ===== */
 
-.stButton > button {
-    border: 1px solid #7055b5;
-    border-radius: 10px;
-    background: linear-gradient(90deg, #6c43a5, #493275);
-    color: white;
+.stButton > button,
+.stFormSubmitButton > button {
+    border: 1px solid rgba(167, 139, 250, 0.4);
+    border-radius: 11px;
+    background: linear-gradient(135deg, #7652bd, #493274);
+    color: #ffffff !important;
     font-weight: 600;
-    transition: 0.2s ease;
+    padding: 0.55rem 1.2rem;
+    transition: all 0.2s ease;
 }
 
-.stButton > button:hover {
+.stButton > button:hover,
+.stFormSubmitButton > button:hover {
     border-color: #c4a5ff;
-    color: white;
-    box-shadow: 0 0 12px rgba(167, 139, 250, 0.25);
+    background: linear-gradient(135deg, #8965d0, #5b3d92);
+    box-shadow: 0 0 18px rgba(142, 103, 230, 0.22);
+    transform: translateY(-1px);
 }
 
-textarea {
+/* ===== PROMPT INPUT ===== */
+
+div[data-testid="stTextArea"] textarea {
+    background: #10131e !important;
+    color: #e8e9f2 !important;
+    border: 1px solid #34334c !important;
     border-radius: 12px !important;
 }
 
-hr {
-    border-color: #29283d;
+div[data-testid="stTextArea"] textarea:focus {
+    border-color: #9474db !important;
+    box-shadow: 0 0 0 1px rgba(148, 116, 219, 0.25) !important;
 }
+
+/* ===== SCANNER FORM ===== */
+
+div[data-testid="stForm"] {
+    background: rgba(17, 19, 31, 0.65);
+    border: 1px solid rgba(126, 105, 174, 0.20);
+    border-radius: 16px;
+    padding: 20px;
+}
+
+/* ===== DATA TABLE ===== */
+
+div[data-testid="stDataFrame"] {
+    border: 1px solid rgba(126, 105, 174, 0.20);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* ===== SIDEBAR ===== */
+
+section[data-testid="stSidebar"] {
+    background: #0c101a;
+    border-right: 1px solid rgba(126, 105, 174, 0.15);
+}
+
+/* ===== CAPTIONS ===== */
+
+div[data-testid="stCaptionContainer"] p {
+    color: #8f93a8 !important;
+}
+
+/* ===== ALERT BOXES ===== */
+
+div[data-testid="stAlert"] {
+    border-radius: 12px;
+}
+
+/* ===== SMOOTH UI ===== */
+
+* {
+    transition-duration: 0.18s;
+}
+
 </style>
 
 """, unsafe_allow_html=True)
