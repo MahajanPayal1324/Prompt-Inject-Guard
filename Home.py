@@ -10,12 +10,25 @@ st.set_page_config(
 
 API_URL = "http://127.0.0.1:8000/v1/chat"
 
+# Initialize chat history
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+# Sidebar
+with st.sidebar:
+    st.title("🛡️ PromptInjectGuard")
+
+    if st.button("＋ New Chat", use_container_width=True):
+        st.session_state.messages = []
+        st.rerun()
+
+    st.divider()
+    st.caption("Secure AI Chat")
+
+# Main page
 st.title("🛡️ PromptInjectGuard")
 st.caption("AI-powered Prompt Injection Detection & Prevention")
 st.divider()
-
-if "messages" not in st.session_state:
-    st.session_state.messages = []
 
 # Display previous messages
 for message in st.session_state.messages:
@@ -51,6 +64,7 @@ if prompt:
                 answer = data.get("response")
 
                 st.write(f"**Security verdict: {verdict}**")
+
                 if message:
                     st.write(message)
 
